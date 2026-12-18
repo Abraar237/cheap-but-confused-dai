@@ -1,0 +1,68 @@
+{
+ "google/gemini-3.1-flash-lite": {
+  "read=0.1x": {
+   "n_tasks": 144,
+   "point": 0.97,
+   "ci95": [
+    0.728,
+    null
+   ],
+   "frac_never_breaks_even": 0.3952,
+   "frac_below_observed_0.24": 0.0
+  },
+  "read=0.0x": {
+   "n_tasks": 144,
+   "point": 0.743,
+   "ci95": [
+    0.547,
+    0.927
+   ],
+   "frac_never_breaks_even": 0.0038,
+   "frac_below_observed_0.24": 0.0
+  }
+ },
+ "google/gemini-3.6-flash": {
+  "read=0.1x": {
+   "n_tasks": 36,
+   "point": 0.86,
+   "ci95": [
+    0.0,
+    null
+   ],
+   "frac_never_breaks_even": 0.3658,
+   "frac_below_observed_0.24": 0.092
+  },
+  "read=0.0x": {
+   "n_tasks": 36,
+   "point": 0.682,
+   "ci95": [
+    0.0,
+    null
+   ],
+   "frac_never_breaks_even": 0.2118,
+   "frac_below_observed_0.24": 0.135
+  }
+ },
+ "google/gemini-2.5-flash": {
+  "read=0.1x": {
+   "n_tasks": 72,
+   "point": null,
+   "ci95": [
+    0.948,
+    null
+   ],
+   "frac_never_breaks_even": 0.9442,
+   "frac_below_observed_0.24": 0.0
+  },
+  "read=0.0x": {
+   "n_tasks": 72,
+   "point": 0.99,
+   "ci95": [
+    0.74,
+    null
+   ],
+   "frac_never_breaks_even": 0.4658,
+   "frac_below_observed_0.24": 0.0
+  }
+ }
+}

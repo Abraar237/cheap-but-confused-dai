@@ -1,0 +1,197 @@
+\appendix
+\FloatBarrier
+\raggedbottom % appendix only: no vertical stretching when floats are deferred
+\section{Pre-registered directions, verbatim}
+\label{app:prereg}
+The project log records the following five directional predictions, each dated 2026-10-10, before any model call:
+\begin{enumerate}
+\item \textbf{D1 (stale-retention cost).} L1 accuracy is below L3 on stale-trap steps, the gap grows with trajectory length, and there is no comparable gap on neutral steps.
+\item \textbf{D2 (order-only effect is small, cost is large).} L2 does not significantly beat L1, while its cache-read fraction falls below 20 percent and its USD per task rises by at least 3x on 0.1x-read pricing; L2 is dominated on the frontier.
+\item \textbf{D3 (the hybrid dominates).} L4 recovers at least 50 percent of the L1-to-L3 accuracy gap while keeping at least 80 percent of L1's cache-read fraction, and sits on or inside the frontier for every model.
+\item \textbf{D4 (model dependence).} The L1-vs-L3 gap shrinks with model capability; the confusion cost is largest for the cheapest models, which is where caching saves the least absolute money.
+\item \textbf{D5 (price threshold).} Per correct task, L3 is cheapest when cache reads are expensive and L1/L4 become cheapest below a cache-read price threshold; the threshold is reported per model and compared with the published break-evens.
+\end{enumerate}
+This is a project-log pre-registration, not a registry filing. Three design changes were made during calibration and before the testbed was frozen, all logged with their reason: the prefix was enlarged to clear the 4,096-token minimum of Gemini 3.x on Google's tokenizer; a 30-call length and a wider update-to-question distance were added after a first pilot scored 12 of 12 trap steps; and the external-update trap kind was added after a second calibration scored 10 of 10 on own-update traps at 18 and 30 calls. Every calibration episode was discarded. The third change matters for how D1 should be read: D1 was written before external updates existed, so the external-update result, which carries the whole accuracy effect, was not itself pre-registered. Section~\ref{app:followup} reports the post-review control that tests what that condition measures.
+
+\section{Novelty delineation table}
+\label{app:delineation}
+\begin{table*}[!tp]
+\small
+\centering
+\begin{tabular}{p{4.0cm}p{9.2cm}}
+\toprule
+\textbf{Closest neighbour} & \textbf{What it established / what it does not cover} \\
+\midrule
+Token Reduction Is Not Cost Reduction \citep{a2607_12161} & Billed cost split into cache creation and reads, with task success, mainly on one commercial coding agent, with a replication on a second. Varies tool-output compression (content changes); no order-only or recitation arm; one family. \\
+Don't Break the Cache \citep{a2601_06007} & Caching strategies on three providers, 500+ sessions: 41 to 80 percent cost savings. Accuracy is not an outcome; no layout manipulation. \\
+What Does a Harness Buy? \citep{a2610_04433} & Seven models by three harnesses: cost per task at one price list; cached pricing scales the bill but does not reorder harnesses. Whole harnesses differ; no content-fixed arm. \\
+TokenPilot \citep{a2606_17016}; Cache-Aware Prompt Compression \citep{a2607_15516} & Name the text-sparsity versus cache-continuity trade-off; compaction methods with hit rates. Order and pruning confounded; accuracy reported as "competitive" or on 50 tasks; no stale-step annotation. \\
+CacheWeaver \citep{a2606_19667}; Prefix Sharing Is a Sorting Problem \citep{a2609_13692} & Cache-aware ordering of evidence (unchanged QA quality) or of shared prefixes (prefill cut 17 to 36 percent; quality not evaluated). Single-turn retrieval or serving; no agent history, no pricing. \\
+Do RAG Systems Really Suffer From Positional Bias? \citep{a2505_15561} & Reordering to suit positional preferences no better than shuffling in realistic retrieval. No history, no caching; it is our D2 null. \\
+Less Context, Better Agents \citep{a2606_10209}; Complexity Trap \citep{a2508_21433}; Masking Stale Observations \citep{a2606_00408}; condenser study \citep{a2605_18854} & Pruning or masking versus full history, with accuracy. Costs at list prices with no cache term; no order-only arm. \\
+When Agent Context Goes Stale \citep{a2610_05281}; multi-revision retrieval \citep{a2603_12271} & Agents answer from overtaken observations; latest-value accuracy falls with revisions. Runtime fix or single call; no layout factorial, no cost. \\
+Leyline, Irminsul, Request Order Matters \citep{a2606_01065,a2605_05696,a2610_05833} & Serving-side fixes for KV reuse beyond exact prefixes and after prefix edits. Do not evaluate the API-level discipline that practitioners follow. \\
+StateAct, R\&R, belief-state block \citep{a2410_02810,a2403_05004,a2610_01415} & Restating the goal and the current state near the question helps. Not tested as a cache-preserving layout against pruning; no cost. \\
+\bottomrule
+\end{tabular}
+\caption{Novelty delineation: the nearest work and what each does not cover. Related work is in the main paper.}
+\label{tab:delineation}
+\end{table*}
+
+\section{Additional figures}
+\label{app:figs}
+
+
+
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=0.85\textwidth]{assets/fig4_dose.pdf}
+\caption{Trap accuracy by episode length, per layout and model (distractor levels are in Table~\ref{tab:cells_length}). Under L1 the 18-call cell (0.92) stands out against 0.78, 0.78 and 0.75 at 6, 12 and 30 calls; on external traps alone L1 scores 0.60, 0.60, 0.85 and 0.55. We have no mechanism for the 18-call cell; the L1$-$L3 length interaction is null, and the repeat battery shows that single cells carry noise.}
+\label{fig:dose}
+\end{figure*}
+
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=\textwidth]{assets/fig6_threshold.pdf}
+\caption{Cents per correct episode when the observed cached tokens are repriced from free (0$\times$) to the full input price (1$\times$); the billed point is 0.1$\times$. At the observed hit rate L3 is cheapest throughout; Appendix Table~\ref{tab:fuhitrate} varies the hit rate itself.}
+\label{fig:threshold}
+\end{figure*}
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=\textwidth]{assets/fig5_cache.pdf}
+\caption{Cached-token share of the prompt by turn index, per layout and model (overall share in parentheses). The static prefix is cached from turn two under every layout; the history is cached on a minority of turns.}
+\label{fig:cache}
+\end{figure*}
+
+\section{Verbatim prompts and layouts}
+\label{app:prompts}
+Figure~\ref{fig:transcript} shows one real episode as a transcript before the verbatim serialisations below.
+
+\begin{figure*}[!tp]
+\centering
+\includegraphics[width=\textwidth]{assets/fig_transcript.pdf}
+\caption{One real episode (calendar domain, Gemini 3.1 Flash-Lite), with every string copied from the run log. At step 2 the agent reads event EVT-4110, which starts at 11:00. At step 5 a room listing shows the event now starts at 13:30, a change made outside the agent. At step 10 the agent is asked for the start time with tools disabled. Under L1 the step-2 result is still in the context and the model answers with the outdated value; under L3 that field reads ``\textless superseded at step 5\textgreater'' and the model answers correctly.}
+\label{fig:transcript}
+\end{figure*}
+
+\input{appendix_generated.tex}
+
+\section{Statistical test family}
+\label{app:tests}
+\input{generated/bh_summary.tex}
+Every test in Table~\ref{tab:tests} is a two-sided sign-flip permutation over tasks (20,000 flips) unless its name says \texttt{int} (label permutation, 10,000) or \texttt{battery}. Table~\ref{tab:interactions} gives the interaction estimates.
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_tests.tex}
+\caption{The full test family: every test with its two-sided $p$. \checkmark: survives Benjamini-Hochberg at $q = 0.05$.}
+\label{tab:tests}
+
+\bigskip
+
+\centering\small
+\input{generated/tab_interactions.tex}
+\caption{Interaction tests by label permutation. The gap slope is the change in the trap-accuracy contrast per additional tool call in the episode. The trap-minus-neutral column is the difference of differences; bold survives BH.}
+\label{tab:interactions}
+\end{table*}
+
+\section{Batteries}
+\label{app:batteries}
+\input{generated/batteries.tex}
+
+\section{Hand audit}
+\label{app:audit}
+\input{generated/audit_defs.tex}
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_audit.tex}
+\caption{Hand-coded wrong trap answers by layout. The per-item codes and notes ship in \texttt{results/audit\_sample.json}.}
+\label{tab:audit}
+\end{table*}
+
+\section{Cost and compute}
+\label{app:cost}
+Every main-grid call was billed through OpenRouter and logged by a locked cost tracker with a hard stop at USD 24. The total below includes pilots, calibration episodes, smoke tests, discarded runs and the external arm; the main grids are the \texttt{gemini-*} rows. No GPU was used; the executor, layouts and analysis run on a laptop in under a minute.
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_cost.tex}
+\caption{Metered spend by model and arm (USD, OpenRouter \texttt{usage.cost}).}
+\label{tab:cost}
+\end{table*}
+
+
+\section{Post-review follow-up}
+\label{app:followup}
+\paragraph{Route.} The API account used for the main grid was closed after the grid was complete, so every follow-up arm ran on Gemini 3.1 Flash-Lite through Google's own OpenAI-compatible endpoint, with the same messages, tools, temperature, token cap and reasoning level. That endpoint reports token counts but not a billed amount, so follow-up costs are estimates from the per-token prices implied by the main grid's bills (input 0.25, cached read 0.025, output 1.50 USD per million tokens; the recomputation reproduces every main-grid layout's billed cost per episode to four decimals). Every follow-up comparison is within this route: the original listing-reveal tasks were re-run on it. \FUepisodes{} follow-up episodes cost an estimated USD \FUspend{}.
+
+\paragraph{Source $\times$ format tasks.} From the 40 external-update tasks of seed 0 (five templates, four lengths, two distractor levels) we built four variants that differ only in the reveal step of each trap thread. EL is the frozen task (external change, listing row). ED replaces the listing with a direct read of the record. OD replaces the external change with the agent's own write that sets the same value, whose reply states it. OL makes the same own write but returns a bare acknowledgement, followed at once by the frozen listing, which is then the only result that states the new value (one extra step). The final state and every scripted answer are identical across variants (checked by replay). Table~\ref{tab:fu2x2full} gives every cell and Table~\ref{tab:fu2x2tpl} the per-template accuracies.
+
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_fu_2x2_full.tex}
+\caption{Follow-up cells, Gemini 3.1 Flash-Lite on the direct route, 40 tasks per cell. Trap-step execution is the share of trap-thread action steps executed with the right arguments. L5 and L6 ran on the EL tasks only.}
+\label{tab:fu2x2full}
+\end{table*}
+
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_fu_2x2_template.tex}
+\caption{Trap accuracy by template in the source $\times$ format follow-up (eight tasks and eight to twenty trap questions per cell).}
+\label{tab:fu2x2tpl}
+\end{table*}
+
+\paragraph{Per-template external gap (main grid).} Table~\ref{tab:fupertemplate} gives the external-trap accuracy per template; the five templates are \input{generated/fu_template_names.tex}
+
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_fu_pertemplate.tex}
+\caption{External-update trap accuracy by template, Gemini 3.1 Flash-Lite main grid (40 questions per cell). L1 $-$ L3 is the mean within-task difference; the interval resamples the five templates.}
+\label{tab:fupertemplate}
+\end{table*}
+
+\paragraph{Hit-rate sensitivity.} Table~\ref{tab:fuhitrate} recomputes each episode's cost from its logged tokens, caching the history of every turn after the first at a counterfactual rate $h$ under L1 while the static prefix keeps its observed caching. L3 keeps its observed caching, which favours L1, since L3's unedited history could also be cached. Recomputing with question turns cached as often as tool turns changes L1's cost per correct episode on Gemini 3.1 Flash-Lite from \HRlOneObsThreeOne{} to \HRqturn{} cents, so the tools-disabled question turns are not what keeps the history uncached.
+
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_fu_hitrate.tex}
+\caption{Cents per correct episode when L1's history is cached at rate $h$, at the billed cache-read price and with free reads. Bold: L1 cheaper than L3.}
+\label{tab:fuhitrate}
+\end{table*}
+
+\paragraph{Pruners.} L5 is a pruner a deployment could ship. It uses no executor schema: it reads the raw JSON of each tool result, takes any string that looks like a record identifier as the record and every other key as one of its fields (rows of a listing likewise), skips call bookkeeping (\texttt{ok}, \texttt{error}, \texttt{note}, \texttt{received}, \texttt{shipped}, \texttt{currency}), and redacts an earlier value when a later result restates the same record and key, with the same marker as L3. L6 is the oracle L3 with superseded values deleted instead of replaced by the marker.
+
+\section{Per-cell tables}
+\label{app:cells}
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_cells_length.tex}
+\caption{Trap accuracy by episode length (tool calls) and by distractor level, per model and layout. Each length cell holds 36 episodes for the full grid.}
+\label{tab:cells_length}
+\end{table*}
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_cells_chain.tex}
+\caption{Trap accuracy by trap kind (own update versus external update revealed in a listing), by chain length (number of updates before the question) and by domain.}
+\label{tab:cells_chain}
+\end{table*}
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_fidelity.tex}
+\caption{Action-fidelity sensitivity. Action and Reveal: share of all scripted action steps, and of scripted reveal steps, that the agent executed with the right arguments. All: trap accuracy pooled over trap questions (Table~\ref{tab:main} instead averages per-episode trap accuracy over episodes, which is why the two differ by up to 0.026). Executed: the same, restricted to questions whose thread steps were all executed. Skipped: trap questions with a thread step not executed, so the fresh value never entered the context.}
+\label{tab:fidelity}
+\end{table*}
+\begin{table*}[!tp]
+\centering\small
+\input{generated/tab_d3d5.tex}
+\caption{D3 and D5 summary per model. Recovery is (L4 $-$ L1)/(L3 $-$ L1) on trap accuracy with a task-bootstrap interval.}
+\label{tab:d3d5}
+
+\bigskip
+
+\centering\small
+\input{generated/tab_d5.tex}
+\caption{Cheapest layout per correct task as the cache-read price moves from free (0$\times$) to the full input price (1$\times$); the billed point for Google sits at 0.1$\times$.}
+\label{tab:d5}
+\end{table*}

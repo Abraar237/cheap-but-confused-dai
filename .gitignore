@@ -1,0 +1,14 @@
+.env
+.DS_Store
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+paper/src/paper_camera_ready.pdf
+figures/png/
+results/spend.lock
+results/spend_followup.lock

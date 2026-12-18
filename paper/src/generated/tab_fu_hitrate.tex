@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{L1, history hit rate $h$} & L3 \\
+Model & observed & 0.5 & 0.75 & 0.9 & 1.0 & observed \\
+\midrule
+Gemini 2.5 Flash, reads 0.1$\times$ & 2.71 & 2.62 & 2.34 & 2.17 & 2.06 & 1.78 \\
+\quad free reads (0$\times$) & 2.20 & 2.09 & 1.78 & 1.60 & \textbf{1.47} & 1.49 \\
+Gemini 3.1 Flash-Lite, reads 0.1$\times$ & 1.52 & 1.49 & 1.35 & 1.26 & \textbf{1.21} & 1.22 \\
+\quad free reads (0$\times$) & 1.19 & 1.16 & \textbf{1.00} & \textbf{0.91} & \textbf{0.84} & 1.01 \\
+Gemini 3.6 Flash, reads 0.1$\times$ & 4.21 & 3.90 & 3.74 & \textbf{3.64} & \textbf{3.58} & 3.67 \\
+\quad free reads (0$\times$) & 3.83 & 3.49 & \textbf{3.31} & \textbf{3.21} & \textbf{3.13} & 3.36 \\
+\bottomrule
+\end{tabular}

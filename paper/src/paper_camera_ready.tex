@@ -1,0 +1,52 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
+% \usepackage{helvet}, \usepackage{courier}, or any other font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+%
+% Listings, as recommended by the author kit, for the verbatim prompts in the appendix.
+\usepackage{listings}
+\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+\lstset{%
+	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+	aboveskip=0pt,belowskip=0pt,%
+	showstringspaces=false,tabsize=2,breaklines=true,columns=fullflexible}
+%
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{placeins}
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+% Camera-ready build: camera-ready mode of aaai2027.sty, AAAI copyright notice kept as the kit requires.
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+\setcounter{secnumdepth}{1}
+\title{Cheap but Confused? The Accuracy Cost of Cache-Optimized Context Layouts in LLM Agents}
+\author{
+    Mohammed Abraar\textsuperscript{\rm 1},
+    Prathamesh Dinesh Joshi\textsuperscript{\rm 2},
+    Naman Dwivedi\textsuperscript{\rm 2}
+}
+\affiliations{
+    \textsuperscript{\rm 1}Vizuara\\
+    \textsuperscript{\rm 2}Vizuara AI Labs\\
+    abraar@vizz.vizuara.ai
+}
+% Code link box, placed between the abstract and the body as the kit requires.
+\newcommand{\CodeLinks}{\begin{links}\link{Code}{https://github.com/Abraar237/cheap-but-confused-dai}\end{links}}
+\begin{document}
+\maketitle
+\input{body.tex}
+\bibliography{references}
+\input{paper_appendix.tex}
+\end{document}

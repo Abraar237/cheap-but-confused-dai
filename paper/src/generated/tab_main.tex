@@ -1,0 +1,17 @@
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Layout} & $n$ & \textbf{Trap acc.} & \textbf{Neutral acc.} & \textbf{Success} & \textbf{Cents/episode} & \textbf{Cents/correct task} & \textbf{Cached share} \\
+\midrule
+Gemini 2.5 Flash & L1 append-only & 72 & 0.660 [0.565, 0.751] & 1.000 & 0.528 & 1.43 & 2.71 & 0.716 \\
+ & L3 redacted & 72 & 0.933 [0.889, 0.971] & 1.000 & 0.861 & 1.54 & 1.78 & 0.710 \\
+ & L4 note & 72 & 0.875 [0.811, 0.932] & 1.000 & 0.778 & 2.45 & 3.15 & 0.683 \\
+\midrule
+Gemini 3.1 Flash-Lite & L1 append-only & 144 & 0.806 [0.752, 0.857] & 1.000 & 0.694 & 1.05 & 1.52 & 0.708 \\
+ & L2 reordered & 144 & 0.841 [0.792, 0.887] & 1.000 & 0.729 & 1.35 & 1.85 & 0.619 \\
+ & L3 redacted & 144 & 0.983 [0.969, 0.994] & 1.000 & 0.944 & 1.16 & 1.22 & 0.676 \\
+ & L4 note & 144 & 0.879 [0.837, 0.917] & 1.000 & 0.771 & 1.60 & 2.07 & 0.711 \\
+\midrule
+Gemini 3.6 Flash & L1 append-only & 36 & 0.889 [0.787, 0.972] & 1.000 & 0.833 & 3.51 & 4.21 & 0.475 \\
+ & L3 redacted & 36 & 1.000 [1.000, 1.000] & 0.972 & 0.972 & 3.57 & 3.67 & 0.464 \\
+\bottomrule
+\end{tabular}

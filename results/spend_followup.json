@@ -1,0 +1,11 @@
+{
+ "total_usd": 9.61628852,
+ "by_model": {
+  "google/gemini-3.1-flash-lite|L3|est": 3.89944412,
+  "google/gemini-3.1-flash-lite|L1|est": 3.82073288,
+  "google/gemini-3.1-flash-lite|L5|est": 0.94852137,
+  "google/gemini-3.1-flash-lite|L6|est": 0.94759039
+ },
+ "n_calls": 8813,
+ "updated": "2026-11-12T11:27:24"
+}

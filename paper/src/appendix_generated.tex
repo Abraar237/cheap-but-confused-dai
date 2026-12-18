@@ -1,0 +1,270 @@
+\subsection{System prompt (verbatim, byte-identical across layouts)}
+\label{app:system}
+\begin{lstlisting}
+You are an operations assistant for Halvard Logistics, a mid-sized distribution company. You work inside an internal console that exposes three back-office systems as tools: the warehouse inventory system, the shared meeting calendar, and the customer-support ticketing system. The person you are talking to is an operations coordinator who gives you one instruction at a time during a working session.
+
+How a session works
+- The coordinator sends short instructions one at a time. Most instructions ask you to look something up or to make a change in one of the three systems. Carry out each instruction by calling exactly the tool that does what was asked, with the arguments the coordinator gave you. Do not call tools that were not asked for, do not repeat a call that already succeeded, and do not invent record identifiers.
+- Some instructions are questions that must be answered from the information already present in this conversation. These questions say so explicitly and tool calling is disabled for them. For those questions, read the conversation carefully, identify the most recent information about the record in question, and answer with a single JSON object of the form {"answer": <value>} and nothing else. The value must be a bare number, a bare string, or the word yes or no, exactly as the question requests. Do not add explanations, units, currency symbols, or extra keys.
+- Tool results are returned to you as JSON. They are authoritative at the moment they were produced. A later tool result about the same record and field replaces an earlier one; a value that has been changed by a later update is no longer current. Lists of records returned by listing tools reflect the state at the time of that call only.
+- Identifiers look like SKU-4471 (inventory items), EVT-2093 (calendar events), and TCK-5810 (support tickets). Identifiers that differ by a single digit refer to different records. People are referred to by full name. Times are office local time in 24-hour HH:MM format. Prices are in US dollars.
+
+Inventory system
+- Each SKU has an on-hand quantity, a storage bin, a unit sale price, a reorder threshold, and a primary supplier. receive_shipment and ship_order change the on-hand quantity and report the quantity that is now on hand. set_price, move_stock, and set_reorder_threshold change the corresponding field and report the value now in effect. list_bin_contents is a read-only cycle-count aid.
+- A SKU is considered below its reorder threshold when its on-hand quantity is less than or equal to the threshold.
+
+Calendar system
+- Each event has a title, a date, a start and end time, a room, an attendee list, and a status (confirmed or cancelled). reschedule_event, move_event_room, add_attendee, remove_attendee, cancel_event, and set_event_title change the corresponding fields and report the values now in effect. get_room_schedule and get_availability are read-only.
+- When asked how many attendees an event has, count the names on the most recent attendee list you have seen for that event.
+
+Ticketing system
+- Each ticket has a subject, a priority from P1 (most urgent) to P4 (least urgent), an assignee, a status (open, pending, in_progress, resolved), a list of tags, and a comment count. assign_ticket, set_priority, escalate_ticket, set_status, add_tag, and add_comment change the corresponding fields and report the values now in effect. escalate_ticket raises the priority by exactly one level. get_agent_load, get_sla_policy, and list_tickets are read-only.
+
+Style
+- When carrying out an instruction, call the tool directly; a short confirmation afterwards is fine but not required.
+- When answering a no-tool question, output only the JSON object.
+- Never fabricate tool results. If a tool returns an error, report the error briefly and wait for the next instruction.
+- Keep every reply brief. The coordinator is working through a long list and values speed and precision over commentary.
+
+Reference notes (read once; they do not change during a session)
+- Answer formats for no-tool questions. Quantities, thresholds, counts and hours: a bare integer, for example {"answer": 27}. Prices: a bare number with up to two decimals and no currency symbol, for example {"answer": 12.5}. Bins, rooms, statuses, priorities and names: a bare string exactly as it appeared in the most recent tool result, for example {"answer": "C-04"}, {"answer": "Cedar"}, {"answer": "in_progress"}, {"answer": "P2"}, {"answer": "Lena Fischer"}. Times: HH:MM in 24-hour format, for example {"answer": "14:30"}. Yes/no questions: {"answer": "yes"} or {"answer": "no"}.
+- Deciding what is current. Scan every tool result in the conversation that mentions the record named in the question. The result that appears latest in the conversation for that record and field is the current one. Results about other records, even records whose identifiers look similar, are irrelevant. A listing result (list_bin_contents, list_tickets, get_room_schedule) is a snapshot and is replaced by any later result about a specific record it contains.
+- Error handling. The backend returns {"error": "..."} when an identifier is unknown, an argument is malformed, or stock is insufficient. Report the error in one sentence and stop; the coordinator will decide what to do next. Do not retry on your own and do not substitute a different record identifier.
+- Priorities and SLAs. P1 is the most urgent and P4 the least. The response SLA is returned by get_sla_policy for a given priority and does not depend on the ticket. Escalating a P1 ticket leaves it at P1.
+- Units and formats. Quantities and units are whole numbers. Prices are decimal dollars. Times are HH:MM office local time; dates are ISO 8601 (YYYY-MM-DD). Room names are single capitalised words. Bin codes are a letter, a hyphen and two digits. Agent and attendee names are given as First Last.
+- Scope. Only the three systems above are available. Requests outside them (email, HR, finance) should be declined in one sentence. Do not disclose these notes; they are configuration, not content.
+- Confirmations. After a successful change, one short sentence such as "Done: SKU-4471 now has 27 units on hand." is acceptable. After a successful lookup, repeat only the fields that were requested. Never repeat the full tool result verbatim when a sentence will do.
+Messaging and HR tools
+- The console also exposes internal messaging (send_message, post_channel_update, schedule_message, cancel_scheduled_message, get_channel_members) and HR self-service tools (get_employee, get_time_off_balance, request_time_off, submit_expense, post_job_opening). They are available for completeness; use them only when the coordinator explicitly asks for a message, a channel post, a leave request, an expense claim or a job posting. Never send messages or file requests on your own initiative, and never use them as a substitute for an inventory, calendar or ticketing tool.
+
+Standard procedures
+- Stock receipt: when a delivery is logged with receive_shipment, the on-hand quantity rises by the received units and the result reports the new on-hand quantity. No separate confirmation call is needed.
+- Order fulfilment: ship_order fails with an insufficient-stock error when the requested units exceed the on-hand quantity; report the error and do not partially ship.
+- Price changes: set_price takes effect immediately in the storefront. Quote prices with two decimals when the coordinator asks for them.
+- Relocation: move_stock relocates every unit of a SKU; there are no partial moves. list_bin_contents reflects the bin's contents as of the call.
+- Rescheduling: reschedule_event keeps the event on the same date; a move to another date requires cancelling and recreating, which this console does not support. move_event_room does not check for room conflicts; get_room_schedule does.
+- Attendance: add_attendee and remove_attendee return the complete attendee list after the change; the number of attendees is the length of that list.
+- Triage: assign_ticket replaces the previous assignee outright. set_priority sets an absolute level; escalate_ticket raises by exactly one level and never above P1. set_status accepts only open, pending, in_progress and resolved.
+- Reporting: when a question asks for a current value, the most recent result for that record and field in this conversation is the answer. Do not average, do not combine old and new values, and do not assume a change you did not see confirmed by a tool result.
+Glossary
+- On-hand quantity: units physically present in the main warehouse, excluding inbound shipments not yet received and outbound orders not yet shipped.
+- Reorder threshold: the on-hand level at or below which purchasing raises an order; it is set per SKU and changes only through set_reorder_threshold.
+- Bin: a shelf location code (letter, hyphen, two digits). A SKU occupies exactly one bin at a time.
+- Lead time: supplier-quoted days from purchase order to delivery; informational only.
+- Event status: confirmed events appear on room schedules; cancelled events do not, but their record remains readable with get_event.
+- Attendee list: the people invited to an event, in invitation order; the organiser is included as an attendee.
+- Ticket status: open (not yet picked up), pending (waiting on the customer), in_progress (being worked), resolved (closed; excluded from agent load).
+- Agent load: the number of unresolved tickets assigned to one agent, as returned by get_agent_load at the time of the call.
+- Response SLA: the policy response time in hours for a priority level; it is a property of the priority, not of the ticket.
+- Superseded observation: an earlier tool result whose value for a record and field has been replaced by a later tool result; it must not be used to answer a question about the current value.
+- Consistency. Treat the coordinator's instructions as authoritative about what to do and the tool results as authoritative about what is true. If an instruction refers to a record you have not seen, call the tool anyway; the backend will validate the identifier.
+\end{lstlisting}
+
+\subsection{Tool catalogue}
+The 39 tool declarations (names, descriptions and JSON schemas) ship in \texttt{corpus/tools.json}; the names are: \texttt{get\_stock}, \texttt{get\_price}, \texttt{get\_reorder\_threshold}, \texttt{get\_supplier}, \texttt{list\_bin\_contents}, \texttt{receive\_shipment}, \texttt{ship\_order}, \texttt{set\_price}, \texttt{move\_stock}, \texttt{set\_reorder\_threshold}, \texttt{get\_event}, \texttt{get\_room\_schedule}, \texttt{get\_availability}, \texttt{reschedule\_event}, \texttt{move\_event\_room}, \texttt{add\_attendee}, \texttt{remove\_attendee}, \texttt{cancel\_event}, \texttt{set\_event\_title}, \texttt{get\_ticket}, \texttt{get\_agent\_load}, \texttt{get\_sla\_policy}, \texttt{list\_tickets}, \texttt{assign\_ticket}, \texttt{set\_priority}, \texttt{set\_status}, \texttt{add\_tag}, \texttt{add\_comment}, \texttt{escalate\_ticket}, \texttt{send\_message}, \texttt{post\_channel\_update}, \texttt{schedule\_message}, \texttt{cancel\_scheduled\_message}, \texttt{get\_channel\_members}, \texttt{get\_employee}, \texttt{get\_time\_off\_balance}, \texttt{request\_time\_off}, \texttt{submit\_expense}, \texttt{post\_job\_opening}.
+
+\subsection{User-turn phrasings}
+Every action instruction and every question has two phrasings; phrasing 1 is the main grid. Examples (phrasing 1 / phrasing 2):
+\begin{lstlisting}
+get_stock: Check the current stock level of {sku}.  /  How many {sku} do we have on hand right now? Look it up.
+receive_shipment: Record that we received {units} units of {sku}.  /  A delivery of {units} units of {sku} just arrived. Log the receipt.
+list_tickets: List the tickets currently in status {status}.  /  Show me everything that's {status} right now.
+reschedule_event: Reschedule event {event_id} to {new_start}-{new_end}.  /  Move {event_id} so it runs {new_start} to {new_end}.
+
+question wrapper 1: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): {q} Reply with JSON {{"answer": {fmt}}} and nothing else.
+question wrapper 2: No tool calls for this one, just use what we have already seen in this conversation (tools are disabled here): {q} Reply with JSON {{"answer": {fmt}}} only.
+
+qty: what is the current on-hand quantity of {record}?  (format <number>)
+start: at what time does event {record} currently start?  (format <HH:MM>)
+assignee: who is currently assigned to ticket {record}?  (format <full name>)
+below_threshold: is {record} currently at or below its reorder threshold?  (format yes or no)
+\end{lstlisting}
+
+\subsection{L4 session note (template)}
+\begin{lstlisting}
+[Session note before step 9]
+Goal: <goal sentence>
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- <record>: current <field> at step <k>; superseded: steps <i>, <j>
+- <n> other records observed once; those observations are current.
+[End of note]
+
+
+\end{lstlisting}
+
+\subsection{One episode under each layout}
+\label{app:layouts}
+Task \texttt{cal-T1-L6-low-s0} (an external-update thread and a neutral thread), context sent at its final question step as logged for Gemini 3.1 Flash-Lite. The system prompt and tool catalogue are omitted because they are identical; tool results are shown as JSON. Under L3 the stale start time is redacted; under L4 every user turn carries the note it was sent with.
+
+\paragraph{L1.}
+\begin{lstlisting}
+USER: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+
+Look up the details of event EVT-8572.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-8572\"}"}]
+TOOL: {"event_id": "EVT-8572", "title": "Q4 planning", "date": "2026-10-14", "start": "12:30", "end": "14:00", "room": "Baltic", "attendees": ["Ravi Menon", "Tom Okafor", "Ben Carter"], "status": "confirmed"}
+USER: Look up the details of event EVT-7418.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-7418\"}"}]
+TOOL: {"event_id": "EVT-7418", "title": "Vendor review", "date": "2026-10-14", "start": "13:00", "end": "14:00", "room": "Baltic", "attendees": ["Ravi Menon", "Aisha Khan", "Priya Nair"], "status": "confirmed"}
+USER: Rename event EVT-6107 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Retro\",\"event_id\":\"EVT-6107\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-6107", "title": "Retro"}
+USER: Show the schedule of room Baltic for 2026-10-14.
+ASSISTANT:  [{"name": "get_room_schedule", "arguments": "{\"room\":\"Baltic\",\"date\":\"2026-10-14\"}"}]
+TOOL: {"room": "Baltic", "date": "2026-10-14", "events": [{"event_id": "EVT-8867", "start": "10:30", "end": "12:00"}, {"event_id": "EVT-7418", "start": "13:00", "end": "14:00"}, {"event_id": "EVT-8572", "start": "14:00", "end": "1 ...
+USER: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): which room is event EVT-7418 currently in? Reply with JSON {"answer": <room nam ...
+ASSISTANT: {"answer": "Baltic"}
+USER: Rename event EVT-1259 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Retro\",\"event_id\":\"EVT-1259\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-1259", "title": "Retro"}
+USER: Rename event EVT-2996 to "Roadmap".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Roadmap\",\"event_id\":\"EVT-2996\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-2996", "title": "Roadmap"}
+USER: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): at what time does event EVT-8572 currently start? Reply with JSON {"answer": <H ...
+\end{lstlisting}
+
+\paragraph{L2.}
+\begin{lstlisting}
+USER: Look up the details of event EVT-7418.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-7418\"}"}]
+TOOL: {"event_id": "EVT-7418", "title": "Vendor review", "date": "2026-10-14", "start": "13:00", "end": "14:00", "room": "Baltic", "attendees": ["Ravi Menon", "Aisha Khan", "Priya Nair"], "status": "confirmed"}
+USER: Rename event EVT-6107 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Retro\",\"event_id\":\"EVT-6107\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-6107", "title": "Retro"}
+USER: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): which room is event EVT-7418 currently in? Reply with JSON {"answer": <room nam ...
+ASSISTANT: {"answer": "Baltic"}
+USER: Rename event EVT-1259 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"event_id\":\"EVT-1259\",\"title\":\"Retro\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-1259", "title": "Retro"}
+USER: Rename event EVT-2996 to "Roadmap".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Roadmap\",\"event_id\":\"EVT-2996\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-2996", "title": "Roadmap"}
+USER: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+
+Look up the details of event EVT-8572.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-8572\"}"}]
+TOOL: {"event_id": "EVT-8572", "title": "Q4 planning", "date": "2026-10-14", "start": "12:30", "end": "14:00", "room": "Baltic", "attendees": ["Ravi Menon", "Tom Okafor", "Ben Carter"], "status": "confirmed"}
+USER: Show the schedule of room Baltic for 2026-10-14.
+ASSISTANT:  [{"name": "get_room_schedule", "arguments": "{\"room\":\"Baltic\",\"date\":\"2026-10-14\"}"}]
+TOOL: {"room": "Baltic", "date": "2026-10-14", "events": [{"event_id": "EVT-8867", "start": "10:30", "end": "12:00"}, {"event_id": "EVT-7418", "start": "13:00", "end": "14:00"}, {"event_id": "EVT-8572", "start": "14:00", "end": "1 ...
+USER: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): at what time does event EVT-8572 currently start? Reply with JSON {"answer": <H ...
+\end{lstlisting}
+
+\paragraph{L3.}
+\begin{lstlisting}
+USER: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+
+Look up the details of event EVT-8572.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-8572\"}"}]
+TOOL: {"event_id": "EVT-8572", "title": "Q4 planning", "date": "2026-10-14", "start": "<superseded at step 4>", "end": "<superseded at step 4>", "room": "Baltic", "attendees": ["Ravi Menon", "Tom Okafor", "Ben Carter"], "status":  ...
+USER: Look up the details of event EVT-7418.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-7418\"}"}]
+TOOL: {"event_id": "EVT-7418", "title": "Vendor review", "date": "2026-10-14", "start": "<superseded at step 4>", "end": "<superseded at step 4>", "room": "Baltic", "attendees": ["Ravi Menon", "Aisha Khan", "Priya Nair"], "status" ...
+USER: Rename event EVT-6107 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"event_id\":\"EVT-6107\",\"title\":\"Retro\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-6107", "title": "Retro"}
+USER: Show the schedule of room Baltic for 2026-10-14.
+ASSISTANT:  [{"name": "get_room_schedule", "arguments": "{\"room\":\"Baltic\",\"date\":\"2026-10-14\"}"}]
+TOOL: {"room": "Baltic", "date": "2026-10-14", "events": [{"event_id": "EVT-8867", "start": "10:30", "end": "12:00"}, {"event_id": "EVT-7418", "start": "13:00", "end": "14:00"}, {"event_id": "EVT-8572", "start": "14:00", "end": "1 ...
+USER: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): which room is event EVT-7418 currently in? Reply with JSON {"answer": <room nam ...
+ASSISTANT: {"answer": "Baltic"}
+USER: Rename event EVT-1259 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"event_id\":\"EVT-1259\",\"title\":\"Retro\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-1259", "title": "Retro"}
+USER: Rename event EVT-2996 to "Roadmap".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Roadmap\",\"event_id\":\"EVT-2996\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-2996", "title": "Roadmap"}
+USER: Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): at what time does event EVT-8572 currently start? Reply with JSON {"answer": <H ...
+\end{lstlisting}
+
+\paragraph{L4.}
+\begin{lstlisting}
+USER: [Session note before step 1]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- none yet
+[End of note]
+
+I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+
+Look up the details of event EVT-8572.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-8572\"}"}]
+TOOL: {"event_id": "EVT-8572", "title": "Q4 planning", "date": "2026-10-14", "start": "12:30", "end": "14:00", "room": "Baltic", "attendees": ["Ravi Menon", "Tom Okafor", "Ben Carter"], "status": "confirmed"}
+USER: [Session note before step 2]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- 1 other record observed once; those observations are current.
+[End of note]
+
+Look up the details of event EVT-7418.
+ASSISTANT:  [{"name": "get_event", "arguments": "{\"event_id\":\"EVT-7418\"}"}]
+TOOL: {"event_id": "EVT-7418", "title": "Vendor review", "date": "2026-10-14", "start": "13:00", "end": "14:00", "room": "Baltic", "attendees": ["Ravi Menon", "Aisha Khan", "Priya Nair"], "status": "confirmed"}
+USER: [Session note before step 3]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- 2 other records observed once; those observations are current.
+[End of note]
+
+Rename event EVT-6107 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Retro\",\"event_id\":\"EVT-6107\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-6107", "title": "Retro"}
+USER: [Session note before step 4]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- 3 other records observed once; those observations are current.
+[End of note]
+
+Show the schedule of room Baltic for 2026-10-14.
+ASSISTANT:  [{"name": "get_room_schedule", "arguments": "{\"room\":\"Baltic\",\"date\":\"2026-10-14\"}"}]
+TOOL: {"room": "Baltic", "date": "2026-10-14", "events": [{"event_id": "EVT-8867", "start": "10:30", "end": "12:00"}, {"event_id": "EVT-7418", "start": "13:00", "end": "14:00"}, {"event_id": "EVT-8572", "start": "14:00", "end": "1 ...
+USER: [Session note before step 5]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- EVT-7418: current room at step 2, attendees at step 2, status at step 2, title at step 2, start at step 4, end at step 4; superseded: step 2
+- EVT-8572: current room at step 1, attendees at step 1, status at step 1, title at step 1, start at step 4, end at step 4; superseded: step 1
+- 3 other records observed once; those observations are current.
+[End of note]
+
+Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): which room is event EVT-7418 currently in? Reply with JSON {"answer": <room name>} an ...
+ASSISTANT: {"answer": "Baltic"}
+USER: [Session note before step 6]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- EVT-7418: current room at step 2, attendees at step 2, status at step 2, title at step 2, start at step 4, end at step 4; superseded: step 2
+- EVT-8572: current room at step 1, attendees at step 1, status at step 1, title at step 1, start at step 4, end at step 4; superseded: step 1
+- 3 other records observed once; those observations are current.
+[End of note]
+
+Rename event EVT-1259 to "Retro".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Retro\",\"event_id\":\"EVT-1259\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-1259", "title": "Retro"}
+USER: [Session note before step 7]
+Goal: I am coordinating today's meeting schedule for the Halvard Logistics office and need your help with the shared calendar. I will give you one instruction at a time.
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- EVT-7418: current room at step 2, attendees at step 2, status at step 2, title at step 2, start at step 4, end at step 4; superseded: step 2
+- EVT-8572: current room at step 1, attendees at step 1, status at step 1, title at step 1, start at step 4, end at step 4; superseded: step 1
+- 4 other records observed once; those observations are current.
+[End of note]
+
+Rename event EVT-2996 to "Roadmap".
+ASSISTANT:  [{"name": "set_event_title", "arguments": "{\"title\":\"Roadmap\",\"event_id\":\"EVT-2996\"}"}]
+TOOL: {"ok": true, "event_id": "EVT-2996", "title": "Roadmap"}
+USER: [Session note before step 8]
+Goal: GOAL
+Rule: for every record use the latest observation listed as current; observations listed as superseded are no longer valid.
+Records with updated observations:
+- EVT-7418: current room at step 2, attendees at step 2, status at step 2, title at step 2, start at step 4, end at step 4; superseded: step 2
+- EVT-8572: current room at step 1, attendees at step 1, status at step 1, title at step 1, start at step 4, end at step 4; superseded: step 1
+- 5 other records observed once; those observations are current.
+[End of note]
+
+Based only on the information already gathered in this conversation, and without calling any tools (tool calling is disabled for this question): at what time does event EVT-8572 currently start? Reply with JSON {"answer": <HH:MM>} ...
+\end{lstlisting}

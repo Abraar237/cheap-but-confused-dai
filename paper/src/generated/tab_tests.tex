@@ -1,0 +1,46 @@
+\begin{tabular}{lrc@{\hspace{2em}}lrc}
+\toprule
+\textbf{Test} & $p$ & \textbf{BH} & \textbf{Test} & $p$ & \textbf{BH} \\
+\midrule
+\multicolumn{6}{l}{\textit{Gemini 2.5 Flash}} \\
+\texttt{cache\_frac:L1-L3} & 0.581 &  & \texttt{int:L4-L1:trap\_vs\_neutral} & $<$0.0001 & \checkmark \\
+\texttt{cache\_frac:L4-L1} & 0.030 &  & \texttt{neutral\_acc:L1-L3} & 1.000 &  \\
+\texttt{cache\_frac:L4-L3} & 0.112 &  & \texttt{neutral\_acc:L4-L1} & 1.000 &  \\
+\texttt{cost:L1-L3} & 0.021 & \checkmark & \texttt{neutral\_acc:L4-L3} & 1.000 &  \\
+\texttt{cost:L4-L1} & $<$0.0001 & \checkmark & \texttt{success:L1-L3} & $<$0.0001 & \checkmark \\
+\texttt{cost:L4-L3} & $<$0.0001 & \checkmark & \texttt{success:L4-L1} & $<$0.0001 & \checkmark \\
+\texttt{int:L1-L3:distractor} & 0.377 &  & \texttt{success:L4-L3} & 0.147 &  \\
+\texttt{int:L1-L3:length} & 0.355 &  & \texttt{trap\_acc:L1-L3} & $<$0.0001 & \checkmark \\
+\texttt{int:L1-L3:trap\_vs\_neutral} & $<$0.0001 & \checkmark & \texttt{trap\_acc:L4-L1} & $<$0.0001 & \checkmark \\
+\texttt{int:L4-L1:distractor} & 0.196 &  & \texttt{trap\_acc:L4-L3} & 0.043 &  \\
+\texttt{int:L4-L1:length} & 0.559 &  &  & &  \\
+\midrule
+\multicolumn{6}{l}{\textit{Gemini 3.1 Flash-Lite}} \\
+\texttt{cache\_frac:L1-L2} & $<$0.0001 & \checkmark & \texttt{int:L4-L1:length} & 0.011 & \checkmark \\
+\texttt{cache\_frac:L1-L3} & $<$0.0001 & \checkmark & \texttt{int:L4-L1:trap\_vs\_neutral} & 0.0014 & \checkmark \\
+\texttt{cache\_frac:L2-L3} & $<$0.0001 & \checkmark & \texttt{neutral\_acc:L1-L2} & 1.000 &  \\
+\texttt{cache\_frac:L4-L1} & 0.642 &  & \texttt{neutral\_acc:L1-L3} & 1.000 &  \\
+\texttt{cache\_frac:L4-L3} & $<$0.0001 & \checkmark & \texttt{neutral\_acc:L2-L3} & 1.000 &  \\
+\texttt{cost:L1-L2} & $<$0.0001 & \checkmark & \texttt{neutral\_acc:L4-L1} & 1.000 &  \\
+\texttt{cost:L1-L3} & $<$0.0001 & \checkmark & \texttt{neutral\_acc:L4-L3} & 1.000 &  \\
+\texttt{cost:L2-L3} & $<$0.0001 & \checkmark & \texttt{success:L1-L2} & 0.334 &  \\
+\texttt{cost:L4-L1} & $<$0.0001 & \checkmark & \texttt{success:L1-L3} & $<$0.0001 & \checkmark \\
+\texttt{cost:L4-L3} & $<$0.0001 & \checkmark & \texttt{success:L2-L3} & $<$0.0001 & \checkmark \\
+\texttt{int:L1-L2:distractor} & 1.000 &  & \texttt{success:L4-L1} & 0.034 &  \\
+\texttt{int:L1-L2:length} & 0.643 &  & \texttt{success:L4-L3} & $<$0.0001 & \checkmark \\
+\texttt{int:L1-L2:trap\_vs\_neutral} & 0.111 &  & \texttt{trap\_acc:L1-L2} & 0.116 &  \\
+\texttt{int:L1-L3:distractor} & 0.538 &  & \texttt{trap\_acc:L1-L3} & $<$0.0001 & \checkmark \\
+\texttt{int:L1-L3:length} & 0.847 &  & \texttt{trap\_acc:L2-L3} & $<$0.0001 & \checkmark \\
+\texttt{int:L1-L3:trap\_vs\_neutral} & $<$0.0001 & \checkmark & \texttt{trap\_acc:L4-L1} & 0.0013 & \checkmark \\
+\texttt{int:L4-L1:distractor} & 0.719 &  & \texttt{trap\_acc:L4-L3} & $<$0.0001 & \checkmark \\
+\midrule
+\multicolumn{6}{l}{\textit{Gemini 3.6 Flash}} \\
+\texttt{cache\_frac:L1-L3} & 0.351 &  & \texttt{int:L1-L3:trap\_vs\_neutral} & 0.016 & \checkmark \\
+\texttt{cost:L1-L3} & 0.196 &  & \texttt{neutral\_acc:L1-L3} & 1.000 &  \\
+\texttt{int:L1-L3:distractor} & 0.597 &  & \texttt{success:L1-L3} & 0.126 &  \\
+\texttt{int:L1-L3:length} & 1.000 &  & \texttt{trap\_acc:L1-L3} & 0.030 &  \\
+\midrule
+\multicolumn{6}{l}{\textit{family}} \\
+\texttt{int:L1-L3} & 0.035 &  & \texttt{int:L1-L3:common} & 0.092 &  \\
+\bottomrule
+\end{tabular}
